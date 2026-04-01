@@ -29,5 +29,6 @@ env/
 # Claude Code (config locale)
 .claude/
 
-# PythonAnywhere
+# PythonAnywhere (contient chemin absolu et SECRET_KEY)
+pythonanywhere_wsgi.py
 *.log
