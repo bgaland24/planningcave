@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nav_semaine, barre_progression %}
+{% block title %}Planning semaine {{ semaine }} — ApportCave{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3"><i class="bi bi-calendar3 me-2"></i>Planning des apports</h1>
+
+{{ nav_semaine(sem_prec, sem_suiv, semaine, annee, 'public.planning') }}
+
+{% if annee < annee_courante %}
+<div class="alert alert-secondary">
+  <i class="bi bi-archive me-1"></i> Vous consultez le planning archivé de {{ annee }}.
+</div>
+{% endif %}
+
+{% set jours_fr = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] %}
+
+{% if not slots %}
+<div class="alert alert-info">Aucun créneau défini pour cette semaine.</div>
+{% else %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+  {% for d in dates %}
+    {% set slot_list = slots.get(d, []) %}
+    {% if slot_list %}
+    <div class="col">
+      <h5 class="fw-bold mb-2">{{ jours_fr[loop.index0] }} {{ d.strftime('%d/%m/%Y') }}</h5>
+      {% for slot in slot_list %}
+      <div class="card card-slot mb-3 shadow-sm">
+        <div class="card-body pb-2">
+          <div class="d-flex justify-content-between align-items-start">
+            <span class="fw-bold">
+              <i class="bi bi-clock me-1"></i>
+              {{ slot.heure_debut.strftime('%H:%M') }} – {{ slot.heure_fin.strftime('%H:%M') }}
+            </span>
+            {% if slot.cepage %}
+            <span class="badge badge-cepage text-white">{{ slot.cepage.nom }}</span>
+            {% endif %}
+          </div>
+          {% if slot.degre_attendu %}
+          <div class="text-muted small mt-1">
+            <i class="bi bi-thermometer-half me-1"></i>{{ slot.degre_attendu }}
+          </div>
+          {% endif %}
+          {% if slot.commentaire %}
+          <div class="text-muted small fst-italic mt-1">{{ slot.commentaire }}</div>
+          {% endif %}
+          {{ barre_progression(slot.inscrit, slot.quantite_max) }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if not current_user.is_authenticated %}
+<div class="mt-4 text-center text-muted">
+  <a href="{{ url_for('auth.login') }}">Connectez-vous</a> pour vous inscrire sur un créneau.
+</div>
+{% endif %}
+{% endblock %}

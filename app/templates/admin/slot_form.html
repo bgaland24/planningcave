@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if slot %}Modifier le créneau{% else %}Nouveau créneau{% endif %} — Admin
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <h2 class="h4 mb-3">
+      {% if slot %}
+        <i class="bi bi-pencil me-1"></i>Modifier le créneau
+      {% else %}
+        <i class="bi bi-plus-circle me-1"></i>Nouveau créneau
+      {% endif %}
+    </h2>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label for="date" class="form-label">Date <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" id="date" name="date" required
+                     value="{{ slot.date.strftime('%Y-%m-%d') if slot else '' }}">
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="heure_debut" class="form-label">Heure début <span class="text-danger">*</span></label>
+              <input type="time" class="form-control" id="heure_debut" name="heure_debut" required
+                     value="{{ slot.heure_debut.strftime('%H:%M') if slot else '' }}">
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="heure_fin" class="form-label">Heure fin <span class="text-danger">*</span></label>
+              <input type="time" class="form-control" id="heure_fin" name="heure_fin" required
+                     value="{{ slot.heure_fin.strftime('%H:%M') if slot else '' }}">
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="cepage_id" class="form-label">Cépage</label>
+              <select class="form-select" id="cepage_id" name="cepage_id">
+                <option value="">— Aucun —</option>
+                {% for c in cepages %}
+                <option value="{{ c.id }}"
+                  {% if slot and slot.cepage_id == c.id %}selected{% endif %}>
+                  {{ c.nom }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="quantite_max" class="form-label">Quantité max (tonnes) <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="quantite_max" name="quantite_max"
+                     min="0.1" step="0.1" required
+                     value="{{ slot.quantite_max if slot else '' }}">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="degre_attendu" class="form-label">Degré attendu</label>
+            <input type="text" class="form-control" id="degre_attendu" name="degre_attendu"
+                   placeholder="Ex: minimum 13°, 12-13.5°"
+                   value="{{ slot.degre_attendu or '' if slot else '' }}">
+          </div>
+          <div class="mb-3">
+            <label for="commentaire" class="form-label">Commentaire</label>
+            <textarea class="form-control" id="commentaire" name="commentaire" rows="2"
+                      placeholder="Ex: parcelles sélectionnées, bio...">{{ slot.commentaire or '' if slot else '' }}</textarea>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">
+              {% if slot %}Enregistrer{% else %}Créer le créneau{% endif %}
+            </button>
+            <a href="{{ url_for('admin.planning') }}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

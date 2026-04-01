@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord — Admin{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4"><i class="bi bi-speedometer2 me-2"></i>Tableau de bord</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-white bg-warning shadow-sm">
+      <div class="card-body text-center">
+        <div class="display-4 fw-bold">{{ nb_attente }}</div>
+        <div>Compte(s) en attente</div>
+      </div>
+      <div class="card-footer text-center">
+        <a href="{{ url_for('admin.utilisateurs') }}" class="text-dark small">
+          Gérer les viticulteurs →
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-white bg-success shadow-sm">
+      <div class="card-body text-center">
+        <div class="display-4 fw-bold">{{ nb_viticulteurs }}</div>
+        <div>Viticulteur(s) validé(s)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-white shadow-sm" style="background-color:#1f4e79;">
+      <div class="card-body text-center">
+        <div class="display-4 fw-bold">{{ nb_slots }}</div>
+        <div>Créneau(x) semaine {{ annee_courante }}-{{ semaine_courante }}</div>
+      </div>
+      <div class="card-footer text-center">
+        <a href="{{ url_for('admin.planning') }}" class="text-white small">
+          Voir le planning →
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-3">
+    <a href="{{ url_for('admin.slot_nouveau') }}" class="btn btn-primary w-100">
+      <i class="bi bi-plus-circle me-1"></i> Nouveau créneau
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="{{ url_for('admin.cepages') }}" class="btn btn-outline-secondary w-100">
+      <i class="bi bi-flower2 me-1"></i> Gérer les cépages
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="{{ url_for('admin.quotas_globaux') }}" class="btn btn-outline-secondary w-100">
+      <i class="bi bi-sliders me-1"></i> Quotas globaux
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="{{ url_for('admin.export_excel', semaine=semaine_courante, annee=annee_courante) }}"
+       class="btn btn-outline-success w-100">
+      <i class="bi bi-file-earmark-excel me-1"></i> Export semaine courante
+    </a>
+  </div>
+</div>
+{% endblock %}

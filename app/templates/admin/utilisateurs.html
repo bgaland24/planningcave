@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Viticulteurs — Admin{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4"><i class="bi bi-people me-2"></i>Gestion des viticulteurs</h1>
+
+{# --- En attente --- #}
+{% if en_attente %}
+<h4 class="text-warning"><i class="bi bi-hourglass-split me-1"></i>En attente de validation ({{ en_attente|length }})</h4>
+<div class="table-responsive mb-4">
+  <table class="table table-bordered align-middle">
+    <thead class="table-warning">
+      <tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Inscrit le</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for u in en_attente %}
+      <tr>
+        <td>{{ u.prenom }} {{ u.nom }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.telephone or '—' }}</td>
+        <td class="text-muted small">{{ u.created_at.strftime('%d/%m/%Y') }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.valider_user', user_id=u.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-success me-1">
+              <i class="bi bi-check-lg"></i> Valider
+            </button>
+          </form>
+          <form method="post" action="{{ url_for('admin.refuser_user', user_id=u.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger"
+                    onclick="return confirm('Refuser {{ u.prenom }} {{ u.nom }} ?')">
+              <i class="bi bi-x-lg"></i> Refuser
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-success">
+  <i class="bi bi-check-circle me-1"></i>Aucun compte en attente.
+</div>
+{% endif %}
+
+{# --- Validés --- #}
+<h4 class="text-success mb-2"><i class="bi bi-check-circle me-1"></i>Viticulteurs validés ({{ valides|length }})</h4>
+<div class="table-responsive mb-4">
+  <table class="table table-striped align-middle">
+    <thead class="table-planning">
+      <tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Quota jour</th><th>Quota semaine</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for u in valides %}
+      <tr>
+        <td>{{ u.prenom }} {{ u.nom }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.telephone or '—' }}</td>
+        <td>
+          {% if u.quota_jour_override is not none %}
+            <span class="badge bg-info text-dark">{{ u.quota_jour_override }} t</span>
+          {% else %}
+            <span class="text-muted small">global</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if u.quota_semaine_override is not none %}
+            <span class="badge bg-info text-dark">{{ u.quota_semaine_override }} t</span>
+          {% else %}
+            <span class="text-muted small">global</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{{ url_for('admin.quota_user', user_id=u.id) }}"
+             class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-sliders"></i> Quotas
+          </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-muted text-center">Aucun viticulteur validé.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{# --- Refusés --- #}
+{% if refuses %}
+<details>
+  <summary class="text-danger fw-bold mb-2">Refusés ({{ refuses|length }})</summary>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Nom</th><th>Email</th><th></th></tr></thead>
+      <tbody>
+        {% for u in refuses %}
+        <tr>
+          <td>{{ u.prenom }} {{ u.nom }}</td>
+          <td>{{ u.email }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin.valider_user', user_id=u.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-success">Réactiver</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>
+{% endif %}
+{% endblock %}

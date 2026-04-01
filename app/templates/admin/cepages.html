@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Cépages — Admin{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4"><i class="bi bi-flower2 me-2"></i>Gestion des cépages</h1>
+
+<div class="row">
+  <div class="col-md-5">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Ajouter un cépage</h5>
+        <form method="post" action="{{ url_for('admin.cepage_ajouter') }}" class="d-flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="text" class="form-control" name="nom" placeholder="Nom du cépage" required>
+          <button type="submit" class="btn btn-primary">Ajouter</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="table-responsive" style="max-width:500px;">
+  <table class="table table-striped align-middle">
+    <thead class="table-planning">
+      <tr><th>Cépage</th><th>Créneaux</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for c in cepages %}
+      <tr>
+        <td><span class="badge badge-cepage text-white fs-6">{{ c.nom }}</span></td>
+        <td class="text-muted">{{ c.slots|length }}</td>
+        <td>
+          {% if not c.slots %}
+          <form method="post" action="{{ url_for('admin.cepage_supprimer', cepage_id=c.id) }}"
+                onsubmit="return confirm('Supprimer le cépage {{ c.nom }} ?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+          {% else %}
+          <span class="text-muted small">utilisé</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="text-muted text-center">Aucun cépage.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

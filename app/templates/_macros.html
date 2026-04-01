@@ -1,0 +1,41 @@
+{% macro nav_semaine(sem_prec, sem_suiv, semaine, annee, endpoint) %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <a href="{{ url_for(endpoint, semaine=sem_prec[1], annee=sem_prec[0]) }}"
+     class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-chevron-left"></i> Sem. précédente
+  </a>
+  <span class="fw-bold fs-5">Semaine {{ semaine }} — {{ annee }}</span>
+  <a href="{{ url_for(endpoint, semaine=sem_suiv[1], annee=sem_suiv[0]) }}"
+     class="btn btn-outline-secondary btn-sm">
+    Sem. suivante <i class="bi bi-chevron-right"></i>
+  </a>
+</div>
+{% endmacro %}
+
+{% macro barre_progression(inscrit, max) %}
+{% set pct = [(inscrit / max * 100)|round(1), 100]|min if max else 0 %}
+{% if pct >= 90 %}{% set couleur = 'danger' %}
+{% elif pct >= 60 %}{% set couleur = 'warning' %}
+{% else %}{% set couleur = 'success' %}
+{% endif %}
+<div class="progress mt-1" style="height:20px;" title="{{ inscrit|round(1) }} t / {{ max }} t">
+  <div class="progress-bar bg-{{ couleur }}" role="progressbar"
+       style="width:{{ pct }}%">
+    {{ inscrit|round(1) }} t / {{ max }} t
+  </div>
+</div>
+{% endmacro %}
+
+{% macro entete_jours(dates) %}
+<thead>
+  <tr>
+    {% set jours_fr = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] %}
+    {% for d in dates %}
+    <th class="text-center" style="min-width:130px;">
+      {{ jours_fr[loop.index0] }}<br>
+      <small class="fw-normal">{{ d.strftime('%d/%m') }}</small>
+    </th>
+    {% endfor %}
+  </tr>
+</thead>
+{% endmacro %}

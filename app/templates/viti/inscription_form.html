@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import barre_progression %}
+{% block title %}
+  {% if action == 'modifier' %}Modifier mon inscription{% else %}S'inscrire{% endif %} — ApportCave
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="h4 mb-3">
+      {% if action == 'modifier' %}
+        <i class="bi bi-pencil me-1"></i>Modifier mon inscription
+      {% else %}
+        <i class="bi bi-plus-circle me-1"></i>S'inscrire sur un créneau
+      {% endif %}
+    </h2>
+
+    <div class="card mb-3 card-slot shadow-sm">
+      <div class="card-body">
+        <p class="mb-1">
+          <strong>Date :</strong> {{ slot.date.strftime('%A %d/%m/%Y') }}
+        </p>
+        <p class="mb-1">
+          <strong>Horaire :</strong>
+          {{ slot.heure_debut.strftime('%H:%M') }} – {{ slot.heure_fin.strftime('%H:%M') }}
+        </p>
+        {% if slot.cepage %}
+        <p class="mb-1">
+          <strong>Cépage :</strong>
+          <span class="badge badge-cepage text-white">{{ slot.cepage.nom }}</span>
+        </p>
+        {% endif %}
+        {% if slot.degre_attendu %}
+        <p class="mb-1">
+          <strong>Degré attendu :</strong> {{ slot.degre_attendu }}
+        </p>
+        {% endif %}
+        {% if slot.commentaire %}
+        <p class="mb-1 text-muted fst-italic">{{ slot.commentaire }}</p>
+        {% endif %}
+        <p class="mb-1"><strong>Capacité :</strong> {{ slot.quantite_max }} t</p>
+        {{ barre_progression(slot.inscrit, slot.quantite_max) }}
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="quantite" class="form-label">
+              Quantité à apporter (tonnes) <span class="text-danger">*</span>
+            </label>
+            <input type="number" class="form-control" id="quantite" name="quantite"
+                   min="0.1" step="0.1" required
+                   value="{{ registration.quantite if registration else '' }}">
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">
+              {% if action == 'modifier' %}Enregistrer la modification{% else %}Confirmer l'inscription{% endif %}
+            </button>
+            <a href="{{ url_for('viti.planning', semaine=slot.semaine_iso, annee=slot.annee) }}"
+               class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

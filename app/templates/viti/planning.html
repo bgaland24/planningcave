@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nav_semaine, barre_progression %}
+{% block title %}Mon planning — Semaine {{ semaine }}{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3"><i class="bi bi-calendar-check me-2"></i>Planning — inscription</h1>
+
+{{ nav_semaine(sem_prec, sem_suiv, semaine, annee, 'viti.planning') }}
+
+{% set jours_fr = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] %}
+
+{% if not slots %}
+<div class="alert alert-info">Aucun créneau défini pour cette semaine.</div>
+{% else %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+  {% for d in dates %}
+    {% set slot_list = slots.get(d, []) %}
+    {% if slot_list %}
+    <div class="col">
+      <h5 class="fw-bold mb-2">{{ jours_fr[loop.index0] }} {{ d.strftime('%d/%m/%Y') }}</h5>
+      {% for slot in slot_list %}
+      <div class="card card-slot mb-3 shadow-sm {% if slot.ma_registration %}border-success{% endif %}">
+        <div class="card-body pb-2">
+          <div class="d-flex justify-content-between align-items-start">
+            <span class="fw-bold">
+              <i class="bi bi-clock me-1"></i>
+              {{ slot.heure_debut.strftime('%H:%M') }} – {{ slot.heure_fin.strftime('%H:%M') }}
+            </span>
+            {% if slot.cepage %}
+            <span class="badge badge-cepage text-white">{{ slot.cepage.nom }}</span>
+            {% endif %}
+          </div>
+          {% if slot.degre_attendu %}
+          <div class="text-muted small mt-1">
+            <i class="bi bi-thermometer-half me-1"></i>{{ slot.degre_attendu }}
+          </div>
+          {% endif %}
+          {% if slot.commentaire %}
+          <div class="text-muted small fst-italic mt-1">{{ slot.commentaire }}</div>
+          {% endif %}
+          {{ barre_progression(slot.inscrit, slot.quantite_max) }}
+
+          <div class="mt-2">
+            {% if slot.ma_registration %}
+            <div class="alert alert-success py-1 px-2 mb-1 small">
+              <i class="bi bi-check-circle me-1"></i>
+              Inscrit : <strong>{{ slot.ma_registration.quantite }} t</strong>
+            </div>
+            <div class="d-flex gap-1">
+              <a href="{{ url_for('viti.modifier', registration_id=slot.ma_registration.id) }}"
+                 class="btn btn-sm btn-outline-primary flex-fill">
+                <i class="bi bi-pencil"></i> Modifier
+              </a>
+              <form method="post" action="{{ url_for('viti.annuler', registration_id=slot.ma_registration.id) }}"
+                    onsubmit="return confirm('Annuler votre inscription sur ce créneau ?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-x-circle"></i> Annuler
+                </button>
+              </form>
+            </div>
+            {% elif slot.inscrit < slot.quantite_max %}
+            <a href="{{ url_for('viti.inscrire', slot_id=slot.id) }}"
+               class="btn btn-sm btn-primary w-100 mt-1">
+              <i class="bi bi-plus-circle me-1"></i>M'inscrire
+            </a>
+            {% else %}
+            <span class="badge bg-danger w-100 mt-1 py-2">Complet</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="mt-3">
+  <a href="{{ url_for('viti.mes_inscriptions') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-list-check me-1"></i>Voir toutes mes inscriptions
+  </a>
+</div>
+{% endblock %}

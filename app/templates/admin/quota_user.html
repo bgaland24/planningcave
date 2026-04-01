@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Quota — {{ user.prenom }} {{ user.nom }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <h2 class="h4 mb-1">
+      <i class="bi bi-sliders me-1"></i>Quotas de {{ user.prenom }} {{ user.nom }}
+    </h2>
+    <p class="text-muted small mb-3">
+      Quotas globaux actuels :
+      <strong>{{ config.quota_global_jour }} t/jour</strong> et
+      <strong>{{ config.quota_global_semaine }} t/semaine</strong>.
+      Laissez vide pour utiliser le quota global.
+    </p>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="quota_jour" class="form-label">Quota journalier (tonnes)</label>
+            <input type="number" class="form-control" id="quota_jour" name="quota_jour"
+                   min="0" step="0.1" placeholder="{{ config.quota_global_jour }} (global)"
+                   value="{{ user.quota_jour_override if user.quota_jour_override is not none else '' }}">
+          </div>
+          <div class="mb-4">
+            <label for="quota_semaine" class="form-label">Quota hebdomadaire (tonnes)</label>
+            <input type="number" class="form-control" id="quota_semaine" name="quota_semaine"
+                   min="0" step="0.1" placeholder="{{ config.quota_global_semaine }} (global)"
+                   value="{{ user.quota_semaine_override if user.quota_semaine_override is not none else '' }}">
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">Enregistrer</button>
+            <a href="{{ url_for('admin.utilisateurs') }}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

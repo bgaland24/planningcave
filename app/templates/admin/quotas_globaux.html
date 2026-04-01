@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Quotas globaux — Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <h2 class="h4 mb-3"><i class="bi bi-sliders me-1"></i>Quotas globaux</h2>
+    <p class="text-muted">
+      Ces valeurs s'appliquent à tous les viticulteurs qui n'ont pas de quota personnalisé.
+    </p>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="quota_global_jour" class="form-label">
+              Quota par jour (tonnes) <span class="text-danger">*</span>
+            </label>
+            <input type="number" class="form-control" id="quota_global_jour"
+                   name="quota_global_jour" min="0" step="0.1" required
+                   value="{{ config.quota_global_jour }}">
+          </div>
+          <div class="mb-4">
+            <label for="quota_global_semaine" class="form-label">
+              Quota par semaine (tonnes) <span class="text-danger">*</span>
+            </label>
+            <input type="number" class="form-control" id="quota_global_semaine"
+                   name="quota_global_semaine" min="0" step="0.1" required
+                   value="{{ config.quota_global_semaine }}">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Enregistrer</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

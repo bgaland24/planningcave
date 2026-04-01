@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Mes inscriptions — ApportCave{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4"><i class="bi bi-list-check me-2"></i>Mes inscriptions</h1>
+
+{% if not registrations %}
+<div class="alert alert-info">Vous n'avez aucune inscription pour le moment.</div>
+{% else %}
+<div class="table-responsive">
+  <table class="table table-striped table-hover align-middle">
+    <thead class="table-planning">
+      <tr>
+        <th>Date</th>
+        <th>Horaire</th>
+        <th>Cépage</th>
+        <th>Degré attendu</th>
+        <th class="text-end">Quantité (t)</th>
+        <th>Inscrit le</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for reg in registrations %}
+      <tr>
+        <td>{{ reg.slot.date.strftime('%d/%m/%Y') }}</td>
+        <td>{{ reg.slot.heure_debut.strftime('%H:%M') }} – {{ reg.slot.heure_fin.strftime('%H:%M') }}</td>
+        <td>
+          {% if reg.slot.cepage %}
+          <span class="badge badge-cepage text-white">{{ reg.slot.cepage.nom }}</span>
+          {% else %}<span class="text-muted">—</span>{% endif %}
+        </td>
+        <td>{{ reg.slot.degre_attendu or '—' }}</td>
+        <td class="text-end fw-bold">{{ reg.quantite }}</td>
+        <td class="text-muted small">{{ reg.date_inscription.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td class="text-end">
+          <a href="{{ url_for('viti.modifier', registration_id=reg.id) }}"
+             class="btn btn-sm btn-outline-primary me-1">
+            <i class="bi bi-pencil"></i>
+          </a>
+          <form method="post" action="{{ url_for('viti.annuler', registration_id=reg.id) }}"
+                class="d-inline"
+                onsubmit="return confirm('Annuler cette inscription ?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-x-circle"></i>
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<a href="{{ url_for('viti.planning') }}" class="btn btn-outline-secondary mt-2">
+  <i class="bi bi-calendar3 me-1"></i>Retour au planning
+</a>
+{% endblock %}

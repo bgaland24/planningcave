@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nav_semaine, barre_progression %}
+{% block title %}Planning admin — Semaine {{ semaine }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0"><i class="bi bi-calendar3 me-2"></i>Planning — administration</h1>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.slot_nouveau') }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-circle me-1"></i> Nouveau créneau
+    </a>
+    <a href="{{ url_for('admin.export_excel', semaine=semaine, annee=annee) }}"
+       class="btn btn-outline-success btn-sm">
+      <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+    </a>
+  </div>
+</div>
+
+{{ nav_semaine(sem_prec, sem_suiv, semaine, annee, 'admin.planning') }}
+
+{% set jours_fr = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] %}
+
+{% if not slots %}
+<div class="alert alert-info">Aucun créneau pour cette semaine.</div>
+{% else %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+  {% for d in dates %}
+    {% set slot_list = slots.get(d, []) %}
+    {% if slot_list %}
+    <div class="col">
+      <h5 class="fw-bold mb-2">{{ jours_fr[loop.index0] }} {{ d.strftime('%d/%m/%Y') }}</h5>
+      {% for slot in slot_list %}
+      <div class="card card-slot mb-3 shadow-sm">
+        <div class="card-body pb-1">
+          <div class="d-flex justify-content-between align-items-start">
+            <span class="fw-bold">
+              {{ slot.heure_debut.strftime('%H:%M') }} – {{ slot.heure_fin.strftime('%H:%M') }}
+            </span>
+            <div class="d-flex gap-1">
+              <a href="{{ url_for('admin.slot_modifier', slot_id=slot.id) }}"
+                 class="btn btn-xs btn-outline-primary" style="font-size:.75rem;padding:.1rem .4rem;">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="post" action="{{ url_for('admin.slot_supprimer', slot_id=slot.id) }}"
+                    onsubmit="return confirm('Supprimer ce créneau et toutes ses inscriptions ?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-xs btn-outline-danger"
+                        style="font-size:.75rem;padding:.1rem .4rem;">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+          {% if slot.cepage %}
+          <span class="badge badge-cepage text-white mt-1">{{ slot.cepage.nom }}</span>
+          {% endif %}
+          {% if slot.degre_attendu %}
+          <div class="text-muted small">{{ slot.degre_attendu }}</div>
+          {% endif %}
+          {% if slot.commentaire %}
+          <div class="text-muted small fst-italic">{{ slot.commentaire }}</div>
+          {% endif %}
+          {{ barre_progression(slot.inscrit, slot.quantite_max) }}
+
+          {# Liste des inscrits #}
+          {% set regs = inscrits_par_slot.get(slot.id, []) %}
+          {% if regs %}
+          <div class="mt-2">
+            <div class="text-muted small fw-bold mb-1">Inscrits :</div>
+            {% for reg in regs %}
+            <div class="d-flex justify-content-between small border-bottom py-1">
+              <span>{{ reg.user.prenom }} {{ reg.user.nom }}</span>
+              <span class="fw-bold">{{ reg.quantite }} t</span>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
